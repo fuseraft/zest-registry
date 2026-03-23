@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Zest Registry",
+  "description": "Community package index for Zest — the Kiwi package manager.",
+  "type": "object",
+  "additionalProperties": {
+    "oneOf": [
+      {
+        "type": "object",
+        "required": ["description", "tags"],
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 120,
+            "description": "A short description of the package."
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string", "pattern": "^[a-z0-9_-]+$" },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true,
+            "description": "Lowercase tags for discoverability."
+          },
+          "kiwi": {
+            "type": "string",
+            "description": "Minimum Kiwi version required (e.g. '>=1.0.0').",
+            "pattern": "^[><=~^*0-9]"
+          }
+        },
+        "additionalProperties": false
+      },
+      {
+        "type": "string",
+        "enum": ["_comment", "_schema"],
+        "description": "Reserved metadata keys."
+      }
+    ]
+  }
+}

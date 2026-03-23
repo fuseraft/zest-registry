@@ -1,0 +1,61 @@
+name: Validate Registry
+
+on:
+  pull_request:
+    paths:
+      - packages.json
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate JSON is well-formed
+        run: jq empty packages.json && echo "packages.json is valid JSON."
+
+      - name: Check required fields
+        run: |
+          ERRORS=0
+
+          for key in $(jq -r 'keys[]' packages.json); do
+            # Skip reserved metadata keys
+            [[ "$key" == _* ]] && continue
+
+            # Validate owner/repo format
+            if ! echo "$key" | grep -qE '^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$'; then
+              echo "ERROR: '$key' is not a valid 'owner/repo' key."
+              ERRORS=$((ERRORS + 1))
+            fi
+
+            # Check description exists and is non-empty
+            DESC=$(jq -r --arg k "$key" '.[$k].description // ""' packages.json)
+            if [ -z "$DESC" ]; then
+              echo "ERROR: '$key' is missing a description."
+              ERRORS=$((ERRORS + 1))
+            fi
+
+            # Check tags is a non-empty array
+            TAGS=$(jq -r --arg k "$key" '.[$k].tags | length' packages.json)
+            if [ "$TAGS" -lt 1 ]; then
+              echo "ERROR: '$key' must have at least one tag."
+              ERRORS=$((ERRORS + 1))
+            fi
+          done
+
+          if [ "$ERRORS" -gt 0 ]; then
+            echo "$ERRORS error(s) found. Please fix before merging."
+            exit 1
+          fi
+
+          echo "All entries are valid."
+
+      - name: Check for duplicate keys
+        run: |
+          DUPES=$(jq -r 'keys[]' packages.json | sort | uniq -d)
+          if [ -n "$DUPES" ]; then
+            echo "ERROR: Duplicate keys found:"
+            echo "$DUPES"
+            exit 1
+          fi
+          echo "No duplicate keys."
