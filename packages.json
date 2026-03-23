@@ -1,4 +1,14 @@
 {
   "_comment": "Community package index for Zest — the Kiwi package manager.",
-  "_schema": "https://raw.githubusercontent.com/fuseraft/zest-registry/main/schema.json"
+  "_schema": "https://raw.githubusercontent.com/fuseraft/zest-registry/main/schema.json",
+  "fuseraft/colorize": {
+    "description": "ANSI color and style formatting for Kiwi terminal output.",
+    "tags": ["console", "cli", "colors", "ansi"],
+    "kiwi": ">=1.4.0"
+  },
+  "fuseraft/humanize": {
+    "description": "Human-readable formatting for numbers, sizes, durations, time, and more.",
+    "tags": ["formatting", "utilities", "numbers", "time"],
+    "kiwi": ">=1.4.0"
+  }
 }
